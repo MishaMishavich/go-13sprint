@@ -1,10 +1,11 @@
 package server
 
 import (
-	"gp-13sprint/internal/auth"
-	"gp-13sprint/internal/db"
 	"net/http"
 	"os"
+
+	"gp-13sprint/internal/auth"
+	"gp-13sprint/internal/db"
 )
 
 type Database interface {

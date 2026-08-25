@@ -9,12 +9,17 @@ import (
 const fileName = "scheduler.db"
 
 func main() {
-	s := db.New(fileName)
+	s, err := db.New(fileName)
+	if err != nil {
+		log.Printf("Ошибка при инициализации БД: %v", err)
+		return
+	}
 	defer s.DB.Close()
 
 	newServer := server.New(s)
 
 	if err := newServer.Serv.ListenAndServe(); err != nil {
-		log.Fatalf("Ошибка при запуске сервера: %v", err)
+		log.Printf("Ошибка при запуске сервера: %v", err)
+		return
 	}
 }

@@ -27,10 +27,10 @@ type Store struct {
 	DB *sql.DB
 }
 
-func New(fileName string) *Store {
+func New(fileName string) (*Store, error) {
 	curDir, err := os.Getwd()
 	if err != nil {
-		log.Fatal(err)
+		return nil, err
 	}
 
 	dbFile := filepath.Join(filepath.Dir(curDir), mainDir, fileName)
@@ -43,27 +43,27 @@ func New(fileName string) *Store {
 
 	_, err = os.Stat(dbFile)
 	if errors.Is(err, os.ErrNotExist) {
-		log.Printf("Файл %s не найден %v", fileName, err)
+		log.Printf("Файл %s не найден %v", dbFile, err)
 
-		db, err := sql.Open("sqlite", fileName)
+		db, err := sql.Open("sqlite", dbFile)
 		if err != nil {
-			log.Fatal(err)
+			return nil, err
 		}
 
 		_, err = db.Exec(schema)
 		if err != nil {
-			log.Fatal(err)
+			return nil, err
 		}
 		store.DB = db
 
-		return store
+		return store, nil
 	}
 
-	db, err := sql.Open("sqlite", fileName)
+	db, err := sql.Open("sqlite", dbFile)
 	if err != nil {
-		log.Fatal(err)
+		return nil, err
 	}
 	store.DB = db
 
-	return store
+	return store, nil
 }

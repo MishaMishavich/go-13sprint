@@ -52,7 +52,7 @@ func nextDateYear(now time.Time, dstart string, repeat string) (string, error) {
 	}
 
 	repeatDate := startDate.AddDate(1, 0, 0)
-	for repeatDate.Before(now) {
+	for repeatDate.Before(now) || repeatDate.Equal(now) {
 		repeatDate = repeatDate.AddDate(1, 0, 0)
 	}
 
@@ -80,7 +80,7 @@ func nextDateDays(now time.Time, dstart string, repeat string) (string, error) {
 	}
 
 	repeatDate := startDate.AddDate(0, 0, days)
-	for repeatDate.Before(now) {
+	for repeatDate.Before(now) || repeatDate.Equal(now) {
 		repeatDate = repeatDate.AddDate(0, 0, days)
 	}
 	return repeatDate.Format(Layout), nil

@@ -5,12 +5,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"gp-13sprint/internal/db"
-	"gp-13sprint/pkg/api"
 	"log"
 	"net/http"
 	"strconv"
 	"time"
+
+	"gp-13sprint/internal/db"
+	"gp-13sprint/pkg/api"
 )
 
 func (s *Server) handleNextDate(w http.ResponseWriter, r *http.Request) {
@@ -70,7 +71,6 @@ func (s *Server) handleCreateTask(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, `{"error":"неверный запрос"}`, http.StatusBadRequest)
 		return
 	}
-	defer r.Body.Close()
 
 	if task.Title == "" {
 		http.Error(w, `{"error":"не указан заголовок"}`, http.StatusBadRequest)
@@ -101,9 +101,9 @@ func (s *Server) handleCreateTask(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			task.Date = nextDate
+		} else {
+			task.Date = now.Format(api.Layout)
 		}
-
-		task.Date = now.Format(api.Layout)
 	}
 
 	taskID, err := s.DB.AddTask(&task)
@@ -190,9 +190,9 @@ func (s *Server) handleUpdateTask(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			task.Date = nextDate
+		} else {
+			task.Date = now.Format(api.Layout)
 		}
-
-		task.Date = now.Format(api.Layout)
 	}
 
 	if err := s.DB.UpdateTask(&task); err != nil {

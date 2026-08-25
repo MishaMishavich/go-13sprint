@@ -3,9 +3,10 @@ package db
 import (
 	"database/sql"
 	"fmt"
-	"gp-13sprint/pkg/api"
 	"strconv"
 	"time"
+
+	"gp-13sprint/pkg/api"
 )
 
 func (d *Store) DoneTask(task *Task) error {

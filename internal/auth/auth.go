@@ -20,13 +20,12 @@ type Claims struct {
 	jwt.RegisteredClaims
 }
 
-var passwordEnv string
+var passwordEnv = os.Getenv("TODO_PASSWORD")
 var secret = []byte("my_secret_key")
 
 func Auth(next http.HandlerFunc) http.HandlerFunc {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		pass := os.Getenv("TODO_PASSWORD")
-		if len(pass) > 0 {
+		if len(passwordEnv) > 0 {
 			cookie, err := r.Cookie("token")
 			if err != nil {
 				http.Error(w, `{"error":"требуется аутентификация"}`, http.StatusUnauthorized)
@@ -50,7 +49,7 @@ func Auth(next http.HandlerFunc) http.HandlerFunc {
 
 			}
 
-			hashPass := sha256.Sum256([]byte(secret))
+			hashPass := sha256.Sum256([]byte(passwordEnv))
 			hashStringPass := hex.EncodeToString(hashPass[:])
 			if claims.PassHash != hashStringPass {
 				http.Error(w, `{"error":"требуется аутентификация"}`, http.StatusUnauthorized)
@@ -71,14 +70,12 @@ func SignIn(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	passwordEnv := os.Getenv("TODO_PASSWORD")
-
 	if passwordEnv == "" || passValue.Pass != passwordEnv {
 		http.Error(w, `{"error":"неверный пароль"}`, http.StatusUnauthorized)
 		return
 	}
 
-	hashPass := sha256.Sum256([]byte(secret))
+	hashPass := sha256.Sum256([]byte(passwordEnv))
 	hashStringPass := hex.EncodeToString(hashPass[:])
 	expiration := time.Now().Add(8 * time.Hour)
 
